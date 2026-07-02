@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rahul Outlet | Premium Ethnic & Western Fashion — Delhi</title>
+<meta name="description" content="Rahul Outlet — premium ready-made garments, ethnic wear & western fashion for men, women & kids in Delhi. Book on WhatsApp or call today.">
+
+<!-- ============ FONTS: Bodoni Moda (display, editorial fashion serif) + Jost (clean geometric sans, body/UI) ============ -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;0,6..96,600;0,6..96,700;0,6..96,800;0,6..96,900;1,6..96,400&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<!-- ============ TAILWIND CDN ============ -->
+<script src="https://cdn.tailwindcss.com"></script>
+
+<!-- ============ ALPINE.JS ============ -->
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/alpinejs/3.13.5/cdn.min.js"></script>
+
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          ink: '#0B0705',
+          maroon: { DEFAULT:'#4A0E1F', deep:'#340912', bright:'#6E1530' },
+          gold: { DEFAULT:'#C9A253', light:'#E4C989', dim:'#8B6B34' },
+          cream: '#F4EBDA',
+          bronze:'#8B5E34'
+        },
+        fontFamily: {
+          display: ['"Bodoni Moda"','serif'],
+          body: ['"Jost"','sans-serif']
+        }
+      }
+    }
+  }
+</script>
+
+<style>
+  /* ================================================================
+     ROOT / RESET
+  ================================================================ */
+  *{ box-sizing:border-box; }
+  html{ scroll-behavior:smooth; }
+  body{
+    background:#0B0705;
+    color:#F4EBDA;
+    font-family:'Jost',sans-serif;
+    overflow-x:hidden;
+    cursor:default;
+  }
+  ::selection{ background:#C9A253; color:#0B0705; }
+
+  /* thin gold scrollbar */
+  ::-webkit-scrollbar{ width:8px; }
+  ::-webkit-scrollbar-track{ background:#0B0705; }
+  ::-webkit-scrollbar-thumb{ background:linear-gradient(#C9A253,#8B5E34); border-radius:4px; }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation-duration:0.01ms !important; animation-iteration-count:1 !important; transition-duration:0.01ms !important; scroll-behavior:auto !important; }
+  }
+
+  /* ================================================================
+     SIGNATURE ELEMENT: THE GOLD STITCH-LINE
+     A tailor's chalk-and-thread line that runs down the page edge,
+     with a needle that travels as the visitor scrolls — a nod to
+     garments being made, stitch by stitch.
+  ================================================================ */
+  #stitch-rail{
+    position:fixed;
+    top:0; right:18px;
+    height:100vh;
+    width:20px;
+    z-index:40;
+    pointer-events:none;
+    display:none;
+  }
+  @media (min-width:1024px){ #stitch-rail{ display:block; } }
+  #stitch-rail .rail-line{
+    position:absolute;
+    left:50%; top:6%; bottom:6%;
+    width:1px;
+    transform:translateX(-50%);
+    background-image:linear-gradient(to bottom, rgba(201,162,83,0.55) 0 6px, transparent 6px 12px);
+    background-size:1px 12px;
+    background-repeat:repeat-y;
+    opacity:.55;
+  }
+  #stitch-rail .needle{
+    position:absolute;
+    left:50%; top:0;
+    transform:translate(-50%,-50%);
+    width:16px; height:16px;
+    filter:drop-shadow(0 0 6px rgba(201,162,83,.8));
+    transition:top .05s linear;
+  }
+
+  /* ================================================================
+     PRELOADER
+  ================================================================ */
+  #preloader{
+    position:fixed; inset:0; z-index:100;
+    background:#0B0705;
+    display:flex; align-items:center; justify-content:center;
+    transition:opacity .9s ease, visibility .9s ease;
+  }
+  #preloader.hide{ opacity:0; visibility:hidden; }
+  .pre-mono{
+    font-family:'Bodoni Moda',serif;
+    font-size:clamp(2.2rem,7vw,4rem);
+    letter-spacing:.35em;
+    color:#C9A253;
+    opacity:0;
+    animation:preFade 1.6s ease forwards;
+  }
+  .pre-line{
+    width:0; height:1px; background:#C9A253; margin:14px auto 0;
+    animation:preLine 1.2s ease .5s forwards;
+  }
+  @keyframes preFade{ 0%{opacity:0; letter-spacing:.6em;} 100%{opacity:1; letter-spacing:.35em;} }
+  @keyframes preLine{ to{ width:140px; } }
+
+  /* ================================================================
+     NAVBAR
+  ================================================================ */
+  #navbar{
+    position:fixed; top:0; left:0; right:0; z-index:50;
+    padding:26px 0;
+    background:transparent;
+    transition:all .5s cubic-bezier(.4,0,.2,1);
+    border-bottom:1px solid transparent;
+  }
+  #navbar.scrolled{
+    padding:12px 0;
+    background:rgba(11,7,5,0.86);
+    backdrop-filter:blur(14px);
+    border-bottom:1px solid rgba(201,162,83,0.18);
+  }
+  .nav-link{ position:relative; }
+  .nav-link::after{
+    content:''; position:absolute; left:0; bottom:-6px; width:0; height:1px;
+    background:#C9A253; transition:width .35s ease;
+  }
+  .nav-link:hover::after{ width:100%; }
+
+  /* ================================================================
+     BUTTONS — glow / scale / ripple
+  ================================================================ */
+  .btn-gold{
+    position:relative; overflow:hidden;
+    background:linear-gradient(135deg,#E4C989,#C9A253 45%,#8B6B34);
+    color:#0B0705;
+    transition:transform .35s cubic-bezier(.4,0,.2,1), box-shadow .35s ease;
+  }
+  .btn-gold:hover{
+    transform:translateY(-2px) scale(1.035);
+    box-shadow:0 10px 30px -6px rgba(201,162,83,.55), 0 0 0 1px rgba(201,162,83,.4);
+  }
+  .btn-outline{
+    position:relative; overflow:hidden;
+    border:1px solid rgba(244,235,218,.4);
+    transition:all .35s ease;
+  }
+  .btn-outline:hover{
+    border-color:#C9A253; color:#C9A253;
+    box-shadow:0 0 22px -4px rgba(201,162,83,.45);
+    transform:translateY(-2px);
+  }
+  .ripple{ position:relative; overflow:hidden; }
+  .ripple span.rip{
+    position:absolute; border-radius:50%; transform:scale(0);
+    background:rgba(255,255,255,.5); animation:rip .65s ease-out;
+    pointer-events:none;
+  }
+  @keyframes rip{ to{ transform:scale(3.2); opacity:0; } }
+
+  /* Floating WhatsApp button */
+  #wa-float{
+    position:fixed; bottom:26px; right:20px; z-index:60;
+    width:60px; height:60px; border-radius:9999px;
+    background:#1FA855;
+    display:flex; align-items:center; justify-content:center;
+    box-shadow:0 8px 24px rgba(0,0,0,.45);
+  }
+  #wa-float::before{
+    content:''; position:absolute; inset:0; border-radius:9999px;
+    background:#1FA855; opacity:.55;
+    animation:pulse-wa 2.2s ease-out infinite;
+  }
+  @keyframes pulse-wa{ 0%{ transform:scale(1); opacity:.55;} 100%{ transform:scale(2.1); opacity:0;} }
+
+  /* ================================================================
+     HERO
+  ================================================================ */
+  #hero{
+    position:relative; min-height:100vh;
+    display:flex; align-items:center;
+    overflow:hidden;
+  }
+  #hero-bg{
+    position:absolute; inset:0;
+    background:url('https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=1800&q=80') center 22%/cover no-repeat;
+    transform:scale(1.15);
+    animation:heroZoom 22s ease-in-out infinite alternate;
+    will-change:transform;
+  }
+  @keyframes heroZoom{ 0%{transform:scale(1.15) translateY(0);} 100%{transform:scale(1.28) translateY(-2%);} }
+  #hero-bg::after{
+    content:''; position:absolute; inset:0;
+    background:
+      linear-gradient(180deg, rgba(11,7,5,.55) 0%, rgba(11,7,5,.35) 40%, rgba(11,7,5,.92) 100%),
+      linear-gradient(100deg, rgba(52,9,18,.75) 0%, rgba(11,7,5,.35) 55%, rgba(11,7,5,.15) 100%);
+  }
+
+  .floaty{ animation:floaty 6s ease-in-out infinite; }
+  .floaty-slow{ animation:floaty 9s ease-in-out infinite; }
+  @keyframes floaty{ 0%,100%{ transform:translateY(0px) rotate(0deg);} 50%{ transform:translateY(-16px) rotate(3deg);} }
+
+  .fade-up-seq{ opacity:0; transform:translateY(28px); animation:fadeUp .9s cubic-bezier(.2,.7,.3,1) forwards; }
+  @keyframes fadeUp{ to{ opacity:1; transform:translateY(0); } }
+
+  .hero-eyebrow-line{
+    display:inline-block; width:0; height:1px; background:#C9A253;
+    animation:growLine 1s ease .2s forwards;
+  }
+  @keyframes growLine{ to{ width:48px; } }
+
+  /* Scroll cue */
+  .scroll-cue{
+    width:22px; height:36px; border:1px solid rgba(244,235,218,.55); border-radius:20px;
+    position:relative;
+  }
+  .scroll-cue::before{
+    content:''; position:absolute; top:6px; left:50%; width:3px; height:8px;
+    background:#C9A253; border-radius:2px; transform:translateX(-50%);
+    animation:scrollDot 1.8s ease infinite;
+  }
+  @keyframes scrollDot{ 0%{ top:6px; opacity:1;} 70%{ top:18px; opacity:0;} 100%{ top:6px; opacity:0;} }
+
+  /* ================================================================
+     SCROLL REVEAL (Intersection Observer driven)
+  ================================================================ */
+  .reveal{ opacity:0; transform:translateY(46px); transition:opacity .9s cubic-bezier(.2,.7,.3,1), transform .9s cubic-bezier(.2,.7,.3,1); }
+  .reveal.in{ opacity:1; transform:translateY(0); }
+  .reveal-left{ opacity:0; transform:translateX(-56px); transition:opacity .9s cubic-bezier(.2,.7,.3,1), transform .9s cubic-bezier(.2,.7,.3,1); }
+  .reveal-left.in{ opacity:1; transform:translateX(0); }
+  .reveal-right{ opacity:0; transform:translateX(56px); transition:opacity .9s cubic-bezier(.2,.7,.3,1), transform .9s cubic-bezier(.2,.7,.3,1); }
+  .reveal-right.in{ opacity:1; transform:translateX(0); }
+  .reveal-scale{ opacity:0; transform:scale(.88); transition:opacity .8s ease, transform .8s cubic-bezier(.2,.7,.3,1); }
+  .reveal-scale.in{ opacity:1; transform:scale(1); }
+
+  /* stagger helper via inline style delay set in HTML with .d-* classes */
+  .d-1{ transition-delay:.08s; } .d-2{ transition-delay:.16s; } .d-3{ transition-delay:.24s; }
+  .d-4{ transition-delay:.32s; } .d-5{ transition-delay:.40s; } .d-6{ transition-delay:.48s; }
+
+  /* ================================================================
+     SECTION LABEL / DIVIDERS
+  ================================================================ */
+  .eyebrow{
+    font-family:'Jost',sans-serif; letter-spacing:.35em; font-size:.68rem;
+    color:#C9A253; text-transform:uppercase;
+  }
+  .ornament{
+    display:flex; align-items:center; gap:14px;
+  }
+  .ornament .line{ height:1px; flex:1; background:linear-gradient(90deg,transparent,rgba(201,162,83,.6),transparent); }
+
+  /* ================================================================
+     COLLECTION CARDS
+  ================================================================ */
+  .coll-card{
+    position:relative; overflow:hidden; border-radius:2px;
+    aspect-ratio:3/4;
+    box-shadow:0 20px 45px -20px rgba(0,0,0,.7);
+  }
+  .coll-card img{
+    width:100%; height:100%; object-fit:cover;
+    transition:transform 1.1s cubic-bezier(.16,1,.3,1), filter .6s ease;
+    filter:saturate(.85) brightness(.85);
+  }
+  .coll-card:hover img{ transform:scale(1.12); filter:saturate(1) brightness(.65); }
+  .coll-card .overlay{
+    position:absolute; inset:0;
+    background:linear-gradient(0deg, rgba(11,7,5,.96) 0%, rgba(11,7,5,.35) 55%, transparent 100%);
+  }
+  .coll-card .tag{
+    position:absolute; left:22px; bottom:22px; right:22px;
+    transform:translateY(14px);
+    transition:transform .5s cubic-bezier(.2,.7,.3,1);
+  }
+  .coll-card:hover .tag{ transform:translateY(0); }
+  .coll-card .plus{
+    position:absolute; top:20px; right:20px; width:38px; height:38px;
+    border:1px solid rgba(244,235,218,.5); border-radius:9999px;
+    display:flex; align-items:center; justify-content:center;
+    opacity:0; transform:translateY(-8px) rotate(-45deg);
+    transition:all .5s ease;
+  }
+  .coll-card:hover .plus{ opacity:1; transform:translateY(0) rotate(0deg); }
+
+  /* ================================================================
+     GALLERY (Instagram) tilt-lift
+  ================================================================ */
+  .ig-item{ position:relative; overflow:hidden; }
+  .ig-item img{ transition:transform .7s cubic-bezier(.16,1,.3,1), filter .5s ease; filter:grayscale(.15) brightness(.88); }
+  .ig-item:hover img{ transform:scale(1.15) rotate(1deg); filter:grayscale(0) brightness(1); }
+  .ig-item .ig-overlay{
+    position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    background:rgba(74,14,31,.55); opacity:0; transition:opacity .45s ease;
+  }
+  .ig-item:hover .ig-overlay{ opacity:1; }
+
+  /* ================================================================
+     FEATURE ICONS
+  ================================================================ */
+  .feat-icon{
+    width:64px; height:64px; border-radius:9999px;
+    border:1px solid rgba(201,162,83,.4);
+    display:flex; align-items:center; justify-content:center;
+    transition:all .5s ease;
+  }
+  .feat-card:hover .feat-icon{
+    border-color:#C9A253; box-shadow:0 0 26px -6px rgba(201,162,83,.6);
+    transform:rotate(8deg) scale(1.06);
+  }
+
+  /* Counters */
+  .counter-num{ font-family:'Bodoni Moda',serif; font-variant-numeric:tabular-nums; }
+
+  /* ================================================================
+     FORM
+  ================================================================ */
+  .field{
+    background:rgba(244,235,218,.04);
+    border:1px solid rgba(244,235,218,.18);
+    transition:all .35s ease;
+  }
+  .field:focus{
+    outline:none; border-color:#C9A253;
+    box-shadow:0 0 0 3px rgba(201,162,83,.15);
+    background:rgba(244,235,218,.07);
+  }
+  .field::placeholder{ color:rgba(244,235,218,.35); }
+
+  .success-tick{
+    stroke-dasharray:60; stroke-dashoffset:60;
+    animation:drawTick .6s ease .1s forwards;
+  }
+  @keyframes drawTick{ to{ stroke-dashoffset:0; } }
+  .success-circle{
+    stroke-dasharray:170; stroke-dashoffset:170;
+    animation:drawCircle .6s ease forwards;
+  }
+  @keyframes drawCircle{ to{ stroke-dashoffset:0; } }
+
+  /* Testimonial slider fade */
+  .t-slide{ transition:opacity .7s ease, transform .7s ease; }
+
+  /* subtle marquee for trust strip */
+  .marquee-track{
+    display:flex; width:max-content;
+    animation:marquee 26s linear infinite;
+  }
+  @keyframes marquee{ from{ transform:translateX(0);} to{ transform:translateX(-50%);} }
+
+  .font-display{ font-family:'Bodoni Moda',serif; }
+
+  /* back to top */
+  #to-top{
+    position:fixed; bottom:26px; left:20px; z-index:60;
+    width:46px; height:46px; border-radius:9999px;
+    border:1px solid rgba(201,162,83,.5);
+    background:rgba(11,7,5,.75); backdrop-filter:blur(6px);
+    display:flex; align-items:center; justify-content:center;
+    opacity:0; pointer-events:none; transform:translateY(10px);
+    transition:all .4s ease;
+  }
+  #to-top.show{ opacity:1; pointer-events:auto; transform:translateY(0); }
+</style>
+</head>
+
+<body x-data="rahulOutlet()" x-init="init()">
+
+<!-- ================================================================
+     PRELOADER
+================================================================ -->
+<div id="preloader">
+  <div class="text-center">
+    <div class="pre-mono">R&nbsp;O</div>
+    <div class="pre-line"></div>
+  </div>
+</div>
+
+<!-- Signature stitch rail (desktop only) -->
+<div id="stitch-rail">
+  <div class="rail-line"></div>
+  <svg class="needle" id="needle" viewBox="0 0 24 24" fill="none">
+    <path d="M4 20L18 6" stroke="#E4C989" stroke-width="1.6" stroke-linecap="round"/>
+    <circle cx="19" cy="5" r="2.4" stroke="#E4C989" stroke-width="1.4"/>
+    <path d="M18 6L4 20" stroke="#8B5E34" stroke-width="1" stroke-linecap="round" opacity=".5"/>
+  </svg>
+</div>
+
+<!-- ================================================================
+     NAVBAR
+================================================================ -->
+<nav id="navbar">
+  <div class="max-w-7xl mx-auto px-6 lg:px-10 flex items-center justify-between">
+    <a href="#hero" class="font-display text-xl md:text-2xl tracking-[0.15em] text-cream">
+      RAHUL <span class="text-gold">OUTLET</span>
+    </a>
+    <div class="hidden lg:flex items-center gap-10 text-sm tracking-wide">
+      <a href="#collections" class="nav-link">Collections</a>
+      <a href="#why" class="nav-link">Why Us</a>
+      <a href="#gallery" class="nav-link">Gallery</a>
+      <a href="#store" class="nav-link">Our Store</a>
+      <a href="#enquiry" class="nav-link">Enquiry</a>
+    </div>
+    <a href="tel:+919310220190" class="btn-gold ripple hidden md:inline-flex items-center gap-2 px-5 py-2.5 text-xs tracking-[0.2em] font-medium uppercase" onclick="createRipple(event)">
+      Book Order
+    </a>
+  </div>
+</nav>
+
+<!-- ================================================================
+     HERO
+================================================================ -->
+<section id="hero">
+  <div id="hero-bg"></div>
+
+  <!-- floating fabric-swatch dots, decorative -->
+  <div class="absolute top-[22%] left-[8%] w-3 h-3 rounded-full bg-gold/70 floaty hidden md:block"></div>
+  <div class="absolute top-[65%] left-[16%] w-2 h-2 rounded-full bg-cream/50 floaty-slow hidden md:block"></div>
+  <div class="absolute top-[30%] right-[12%] w-2.5 h-2.5 rounded-full bg-gold/60 floaty hidden md:block"></div>
+
+  <div class="relative z-10 max-w-7xl mx-auto px-6 lg:px-10 w-full pt-24">
+    <div class="max-w-3xl">
+      <div class="flex items-center gap-3 mb-6 fade-up-seq" style="animation-delay:.15s">
+        <span class="hero-eyebrow-line"></span>
+        <span class="eyebrow">Delhi's Premium Fashion House</span>
+      </div>
+
+      <h1 class="font-display leading-[0.98] text-cream">
+        <span class="block text-[13vw] md:text-[6.2vw] fade-up-seq" style="animation-delay:.3s">Tailored</span>
+        <span class="block text-[13vw] md:text-[6.2vw] italic text-gold fade-up-seq" style="animation-delay:.5s">Elegance,</span>
+        <span class="block text-[13vw] md:text-[6.2vw] fade-up-seq" style="animation-delay:.7s">Worn Daily.</span>
+      </h1>
+
+      <p class="mt-8 max-w-xl text-cream/70 text-base md:text-lg font-light leading-relaxed fade-up-seq" style="animation-delay:.95s">
+        Ready-made ethnic wear, western fashion & everyday style for men, women and kids — curated at Rahul Outlet, Delhi. Step in, or reach us directly for your order.
+      </p>
+
+      <div class="mt-10 flex flex-wrap items-center gap-4 fade-up-seq" style="animation-delay:1.15s">
+        <a href="https://wa.me/919310220190?text=Hi%20Rahul%20Outlet%2C%20I%27d%20like%20to%20enquire%20about%20your%20collection."
+           target="_blank" class="btn-gold ripple inline-flex items-center gap-2 px-7 py-3.5 text-xs tracking-[0.2em] font-medium uppercase" onclick="createRipple(event)">
+          WhatsApp Us
+        </a>
+        <a href="tel:+919310220190" class="btn-outline ripple inline-flex items-center gap-2 px-7 py-3.5 text-xs tracking-[0.2em] font-medium uppercase text-cream" onclick="createRipple(event)">
+          Call to Book
+        </a>
+        <a href="#collections" class="inline-flex items-center gap-2 px-2 py-3.5 text-xs tracking-[0.2em] font-medium uppercase text-cream/70 hover:text-gold transition-colors">
+          View Collections →
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="absolute bottom-10 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center gap-3 text-cream/50">
+    <span class="scroll-cue"></span>
+  </div>
+</section>
+
+<!-- Trust marquee strip -->
+<div class="relative border-y border-gold/15 bg-maroon-deep/40 py-4 overflow-hidden">
+  <div class="marquee-track text-cream/40 text-xs tracking-[0.3em] uppercase">
+    <span class="px-8">Ethnic Wear</span><span class="px-8 text-gold">•</span>
+    <span class="px-8">Western Fashion</span><span class="px-8 text-gold">•</span>
+    <span class="px-8">Men • Women • Kids</span><span class="px-8 text-gold">•</span>
+    <span class="px-8">Festive & Bridal</span><span class="px-8 text-gold">•</span>
+    <span class="px-8">Premium Fabrics</span><span class="px-8 text-gold">•</span>
+    <span class="px-8">Ethnic Wear</span><span class="px-8 text-gold">•</span>
+    <span class="px-8">Western Fashion</span><span class="px-8 text-gold">•</span>
+    <span class="px-8">Men • Women • Kids</span><span class="px-8 text-gold">•</span>
+    <span class="px-8">Festive & Bridal</span><span class="px-8 text-gold">•</span>
+    <span class="px-8">Premium Fabrics</span><span class="px-8 text-gold">•</span>
+  </div>
+</div>
+
+<!-- ================================================================
+     COLLECTIONS
+================================================================ -->
+<section id="collections" class="py-28 md:py-36 bg-ink">
+  <div class="max-w-7xl mx-auto px-6 lg:px-10">
+    <div class="reveal max-w-2xl mb-16">
+      <div class="ornament mb-5"><span class="eyebrow">The Collection</span><span class="line"></span></div>
+      <h2 class="font-display text-4xl md:text-6xl text-cream">Style for Every <span class="italic text-gold">Chapter</span></h2>
+    </div>
+
+    <div class="grid grid-cols-2 md:grid-cols-3 gap-5 md:gap-6">
+      <a href="https://wa.me/919310220190?text=Hi%2C%20I%27m%20interested%20in%20Men%27s%20Ethnic%20wear." target="_blank" class="coll-card reveal-scale d-1">
+        <img src="https://images.unsplash.com/photo-1610030181087-540471bd8a4a?auto=format&fit=crop&w=800&q=80" alt="Men's Ethnic Wear">
+        <div class="overlay"></div>
+        <div class="plus"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="#F4EBDA" stroke-width="1.5"/></svg></div>
+        <div class="tag"><p class="eyebrow mb-1">01</p><h3 class="font-display text-xl md:text-2xl text-cream">Men's Ethnic</h3></div>
+      </a>
+      <a href="https://wa.me/919310220190?text=Hi%2C%20I%27m%20interested%20in%20Women%27s%20Ethnic%20wear." target="_blank" class="coll-card reveal-scale d-2">
+        <img src="https://images.unsplash.com/photo-1610189844777-9c9bd7ffca23?auto=format&fit=crop&w=800&q=80" alt="Women's Ethnic Wear">
+        <div class="overlay"></div>
+        <div class="plus"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="#F4EBDA" stroke-width="1.5"/></svg></div>
+        <div class="tag"><p class="eyebrow mb-1">02</p><h3 class="font-display text-xl md:text-2xl text-cream">Women's Ethnic</h3></div>
+      </a>
+      <a href="https://wa.me/919310220190?text=Hi%2C%20I%27m%20interested%20in%20Western%20Fashion." target="_blank" class="coll-card reveal-scale d-3">
+        <img src="https://images.unsplash.com/photo-1445205170230-053b83016050?auto=format&fit=crop&w=800&q=80" alt="Western Fashion">
+        <div class="overlay"></div>
+        <div class="plus"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="#F4EBDA" stroke-width="1.5"/></svg></div>
+        <div class="tag"><p class="eyebrow mb-1">03</p><h3 class="font-display text-xl md:text-2xl text-cream">Western Fashion</h3></div>
+      </a>
+      <a href="https://wa.me/919310220190?text=Hi%2C%20I%27m%20interested%20in%20Kids%20Wear." target="_blank" class="coll-card reveal-scale d-4">
+        <img src="https://images.unsplash.com/photo-1519238263530-99bdd11df2ea?auto=format&fit=crop&w=800&q=80" alt="Kids Wear">
+        <div class="overlay"></div>
+        <div class="plus"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="#F4EBDA" stroke-width="1.5"/></svg></div>
+        <div class="tag"><p class="eyebrow mb-1">04</p><h3 class="font-display text-xl md:text-2xl text-cream">Kids Wear</h3></div>
+      </a>
+      <a href="https://wa.me/919310220190?text=Hi%2C%20I%27m%20interested%20in%20Festive%20%26%20Bridal%20wear." target="_blank" class="coll-card reveal-scale d-5">
+        <img src="https://images.unsplash.com/photo-1583391733956-6c78276477b2?auto=format&fit=crop&w=800&q=80" alt="Festive & Bridal">
+        <div class="overlay"></div>
+        <div class="plus"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="#F4EBDA" stroke-width="1.5"/></svg></div>
+        <div class="tag"><p class="eyebrow mb-1">05</p><h3 class="font-display text-xl md:text-2xl text-cream">Festive & Bridal</h3></div>
+      </a>
+      <a href="https://wa.me/919310220190?text=Hi%2C%20I%27m%20interested%20in%20Accessories." target="_blank" class="coll-card reveal-scale d-6">
+        <img src="https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=800&q=80" alt="Accessories">
+        <div class="overlay"></div>
+        <div class="plus"><svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M12 5v14M5 12h14" stroke="#F4EBDA" stroke-width="1.5"/></svg></div>
+        <div class="tag"><p class="eyebrow mb-1">06</p><h3 class="font-display text-xl md:text-2xl text-cream">Accessories</h3></div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================
+     WHY RAHUL OUTLET
+================================================================ -->
+<section id="why" class="py-28 md:py-36 bg-maroon-deep relative overflow-hidden">
+  <div class="absolute -top-32 -right-32 w-96 h-96 rounded-full bg-gold/5 blur-3xl"></div>
+  <div class="max-w-7xl mx-auto px-6 lg:px-10 relative">
+    <div class="reveal max-w-2xl mb-16">
+      <div class="ornament mb-5"><span class="eyebrow">Why Choose Us</span><span class="line"></span></div>
+      <h2 class="font-display text-4xl md:text-6xl text-cream">Crafted for the <span class="italic text-gold">Discerning</span></h2>
+    </div>
+
+    <div class="grid md:grid-cols-3 gap-10 mb-24">
+      <div class="feat-card reveal d-1 text-center md:text-left">
+        <div class="feat-icon mb-6 mx-auto md:mx-0">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M12 2l2.5 6.5L21 11l-6.5 2.5L12 20l-2.5-6.5L3 11l6.5-2.5L12 2z" stroke="#C9A253" stroke-width="1.3" stroke-linejoin="round"/></svg>
+        </div>
+        <h3 class="font-display text-2xl text-cream mb-3">Premium Fabric</h3>
+        <p class="text-cream/60 text-sm leading-relaxed font-light">Hand-selected textiles sourced for comfort, drape and longevity — nothing leaves our floor without a quality check.</p>
+      </div>
+      <div class="feat-card reveal d-2 text-center md:text-left">
+        <div class="feat-icon mb-6 mx-auto md:mx-0">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M20 6L9 17l-5-5" stroke="#C9A253" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <h3 class="font-display text-2xl text-cream mb-3">Trusted by Families</h3>
+        <p class="text-cream/60 text-sm leading-relaxed font-light">A neighbourhood name in Delhi, dressing men, women and kids across generations of festive & everyday occasions.</p>
+      </div>
+      <div class="feat-card reveal d-3 text-center md:text-left">
+        <div class="feat-icon mb-6 mx-auto md:mx-0">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="#C9A253" stroke-width="1.3"/><path d="M12 7v5l3.5 2" stroke="#C9A253" stroke-width="1.3" stroke-linecap="round"/></svg>
+        </div>
+        <h3 class="font-display text-2xl text-cream mb-3">Personal Service</h3>
+        <p class="text-cream/60 text-sm leading-relaxed font-light">Call or WhatsApp Rahul or Bhuta directly — real answers, real styling advice, no call centres.</p>
+      </div>
+    </div>
+
+    <!-- Animated counters -->
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-8 border-t border-gold/15 pt-14">
+      <div class="reveal d-1 text-center">
+        <div class="counter-num text-4xl md:text-5xl text-gold" data-target="12" data-suffix="+">0</div>
+        <p class="mt-2 text-xs tracking-[0.2em] uppercase text-cream/50">Years Trusted</p>
+      </div>
+      <div class="reveal d-2 text-center">
+        <div class="counter-num text-4xl md:text-5xl text-gold" data-target="8000" data-suffix="+">0</div>
+        <p class="mt-2 text-xs tracking-[0.2em] uppercase text-cream/50">Happy Customers</p>
+      </div>
+      <div class="reveal d-3 text-center">
+        <div class="counter-num text-4xl md:text-5xl text-gold" data-target="500" data-suffix="+">0</div>
+        <p class="mt-2 text-xs tracking-[0.2em] uppercase text-cream/50">Curated Styles</p>
+      </div>
+      <div class="reveal d-4 text-center">
+        <div class="counter-num text-4xl md:text-5xl text-gold" data-target="100" data-suffix="%">0</div>
+        <p class="mt-2 text-xs tracking-[0.2em] uppercase text-cream/50">Direct Service</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================
+     TESTIMONIALS (simple fade slider)
+================================================================ -->
+<section class="py-24 bg-ink border-b border-gold/10">
+  <div class="max-w-3xl mx-auto px-6 text-center relative" x-data="{i:0, items:[
+      {q:'The fabric quality is unmatched — I get compliments every time I wear my kurta from Rahul Outlet.', n:'— Priya S.'},
+      {q:'Called Rahul directly, he helped me pick an outfit for my daughter\\'s wedding within minutes.', n:'— Ashok M.'},
+      {q:'Best western wear collection in the area. My go-to for kids clothing too.', n:'— Neha K.'}
+    ]}" x-init="setInterval(()=>{ i = (i+1) % items.length }, 4200)">
+    <svg class="mx-auto mb-6 opacity-40" width="34" height="26" viewBox="0 0 34 26" fill="none"><path d="M0 26V16.9C0 7.3 5.6 1 14.6 0l1.4 4.3C10 6 7 9.4 7 14.5h7V26H0zm18 0V16.9C18 7.3 23.6 1 32.6 0L34 4.3c-6 1.7-9 5.1-9 10.2h7V26H18z" fill="#C9A253"/></svg>
+    <template x-for="(item,idx) in items" :key="idx">
+      <div x-show="i===idx" x-transition:enter="transition ease-out duration-700" x-transition:enter-start="opacity-0 translate-y-3" x-transition:enter-end="opacity-100 translate-y-0">
+        <p class="font-display italic text-xl md:text-2xl text-cream/90 leading-relaxed" x-text="item.q"></p>
+        <p class="mt-5 text-gold text-sm tracking-[0.2em] uppercase" x-text="item.n"></p>
+      </div>
+    </template>
+    <div class="flex items-center justify-center gap-2 mt-8">
+      <template x-for="(item,idx) in items" :key="idx">
+        <button @click="i=idx" :class="i===idx ? 'w-6 bg-gold' : 'w-2 bg-cream/25'" class="h-[3px] rounded-full transition-all duration-500"></button>
+      </template>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================
+     INSTAGRAM GALLERY
+================================================================ -->
+<section id="gallery" class="py-28 md:py-36 bg-ink">
+  <div class="max-w-7xl mx-auto px-6 lg:px-10">
+    <div class="reveal flex flex-wrap items-end justify-between gap-6 mb-14">
+      <div>
+        <div class="ornament mb-5"><span class="eyebrow">Follow the Style</span><span class="line"></span></div>
+        <h2 class="font-display text-4xl md:text-6xl text-cream">On <span class="italic text-gold">Instagram</span></h2>
+      </div>
+      <a href="https://www.instagram.com/rahul_outlet" target="_blank" class="btn-outline ripple inline-flex items-center gap-2 px-6 py-3 text-xs tracking-[0.2em] uppercase text-cream" onclick="createRipple(event)">
+        @rahul_outlet
+      </a>
+    </div>
+
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4">
+      <div class="ig-item reveal-scale d-1 aspect-square"><img src="https://images.unsplash.com/photo-1515372039744-b8f02a3ae446?auto=format&fit=crop&w=500&q=80" class="w-full h-full object-cover"><div class="ig-overlay"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="18" height="18" rx="5" stroke="#F4EBDA" stroke-width="1.5"/><circle cx="12" cy="12" r="4" stroke="#F4EBDA" stroke-width="1.5"/><circle cx="17.5" cy="6.5" r="1" fill="#F4EBDA"/></svg></div></div>
+      <div class="ig-item reveal-scale d-2 aspect-square"><img src="https://images.unsplash.com/photo-1490578474895-699cd4e2cf59?auto=format&fit=crop&w=500&q=80" class="w-full h-full object-cover"><div class="ig-overlay"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="18" height="18" rx="5" stroke="#F4EBDA" stroke-width="1.5"/><circle cx="12" cy="12" r="4" stroke="#F4EBDA" stroke-width="1.5"/><circle cx="17.5" cy="6.5" r="1" fill="#F4EBDA"/></svg></div></div>
+      <div class="ig-item reveal-scale d-3 aspect-square"><img src="https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=500&q=80" class="w-full h-full object-cover"><div class="ig-overlay"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="18" height="18" rx="5" stroke="#F4EBDA" stroke-width="1.5"/><circle cx="12" cy="12" r="4" stroke="#F4EBDA" stroke-width="1.5"/><circle cx="17.5" cy="6.5" r="1" fill="#F4EBDA"/></svg></div></div>
+      <div class="ig-item reveal-scale d-4 aspect-square"><img src="https://images.unsplash.com/photo-1441984904996-e0b6ba687e04?auto=format&fit=crop&w=500&q=80" class="w-full h-full object-cover"><div class="ig-overlay"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="18" height="18" rx="5" stroke="#F4EBDA" stroke-width="1.5"/><circle cx="12" cy="12" r="4" stroke="#F4EBDA" stroke-width="1.5"/><circle cx="17.5" cy="6.5" r="1" fill="#F4EBDA"/></svg></div></div>
+      <div class="ig-item reveal-scale d-5 aspect-square"><img src="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=500&q=80" class="w-full h-full object-cover"><div class="ig-overlay"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="18" height="18" rx="5" stroke="#F4EBDA" stroke-width="1.5"/><circle cx="12" cy="12" r="4" stroke="#F4EBDA" stroke-width="1.5"/><circle cx="17.5" cy="6.5" r="1" fill="#F4EBDA"/></svg></div></div>
+      <div class="ig-item reveal-scale d-6 aspect-square"><img src="https://images.unsplash.com/photo-1524863479829-916d8e77f7de?auto=format&fit=crop&w=500&q=80" class="w-full h-full object-cover"><div class="ig-overlay"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="18" height="18" rx="5" stroke="#F4EBDA" stroke-width="1.5"/><circle cx="12" cy="12" r="4" stroke="#F4EBDA" stroke-width="1.5"/><circle cx="17.5" cy="6.5" r="1" fill="#F4EBDA"/></svg></div></div>
+      <div class="ig-item reveal-scale d-1 aspect-square"><img src="https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=500&q=80" class="w-full h-full object-cover"><div class="ig-overlay"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="18" height="18" rx="5" stroke="#F4EBDA" stroke-width="1.5"/><circle cx="12" cy="12" r="4" stroke="#F4EBDA" stroke-width="1.5"/><circle cx="17.5" cy="6.5" r="1" fill="#F4EBDA"/></svg></div></div>
+      <div class="ig-item reveal-scale d-2 aspect-square"><img src="https://images.unsplash.com/photo-1552374196-c4e7ffc6e126?auto=format&fit=crop&w=500&q=80" class="w-full h-full object-cover"><div class="ig-overlay"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="18" height="18" rx="5" stroke="#F4EBDA" stroke-width="1.5"/><circle cx="12" cy="12" r="4" stroke="#F4EBDA" stroke-width="1.5"/><circle cx="17.5" cy="6.5" r="1" fill="#F4EBDA"/></svg></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================
+     OUR STORE
+================================================================ -->
+<section id="store" class="py-28 md:py-36 bg-maroon-deep">
+  <div class="max-w-7xl mx-auto px-6 lg:px-10">
+    <div class="reveal max-w-2xl mb-16">
+      <div class="ornament mb-5"><span class="eyebrow">Visit Us</span><span class="line"></span></div>
+      <h2 class="font-display text-4xl md:text-6xl text-cream">Step Into <span class="italic text-gold">Our Store</span></h2>
+    </div>
+
+    <div class="grid lg:grid-cols-2 gap-10 items-stretch">
+      <div class="reveal-left">
+        <div class="relative rounded-sm overflow-hidden h-full min-h-[340px] group">
+          <img src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1000&q=80" class="w-full h-full object-cover transition-transform duration-[1.4s] group-hover:scale-110" alt="Rahul Outlet Store">
+          <div class="absolute inset-0 bg-gradient-to-t from-ink/90 via-ink/10 to-transparent"></div>
+          <div class="absolute bottom-8 left-8 right-8">
+            <h3 class="font-display text-2xl text-cream mb-2">Rahul Outlet</h3>
+            <p class="text-cream/70 text-sm font-light">Premium garments, styled and ready — walk in anytime.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="reveal-right flex flex-col gap-6">
+        <div class="rounded-sm overflow-hidden border border-gold/15 flex-1 min-h-[300px]">
+          <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d14007.467796676638!2d77.2060235!3d28.633749499999997!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x390cfd41d9751c25%3A0x10872ec793fa656!2sRahul%20Outlet!5e0!3m2!1sen!2sin!4v1782977255193!5m2!1sen!2sin" width="100%" height="100%" style="border:0; min-height:300px;" allowfullscreen="" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+        </div>
+        <div class="flex flex-wrap gap-4">
+          <a href="https://share.google/oYTrlqFj4Y2vxBtcG" target="_blank" class="btn-outline ripple flex-1 text-center px-6 py-3.5 text-xs tracking-[0.2em] uppercase text-cream" onclick="createRipple(event)">Get Directions</a>
+          <a href="tel:+919310220190" class="btn-gold ripple flex-1 text-center px-6 py-3.5 text-xs tracking-[0.2em] font-medium uppercase" onclick="createRipple(event)">Call Store</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================
+     ENQUIRY
+================================================================ -->
+<section id="enquiry" class="py-28 md:py-36 bg-ink relative overflow-hidden">
+  <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full bg-maroon-bright/10 blur-3xl"></div>
+  <div class="max-w-7xl mx-auto px-6 lg:px-10 relative">
+    <div class="reveal max-w-2xl mb-16 mx-auto text-center">
+      <div class="ornament mb-5 justify-center"><span class="line"></span><span class="eyebrow">Get In Touch</span><span class="line"></span></div>
+      <h2 class="font-display text-4xl md:text-6xl text-cream">Let's Talk <span class="italic text-gold">Style</span></h2>
+      <p class="mt-5 text-cream/60 font-light">All orders & enquiries are handled personally via Call, WhatsApp or Email.</p>
+    </div>
+
+    <div class="grid lg:grid-cols-5 gap-10">
+
+      <!-- contact cards -->
+      <div class="lg:col-span-2 grid gap-5 reveal-left">
+        <div class="field rounded-sm p-6 flex items-center justify-between">
+          <div>
+            <p class="text-xs tracking-[0.2em] uppercase text-gold mb-1">Book Order</p>
+            <p class="font-display text-xl text-cream">+91 93102 20190</p>
+          </div>
+          <div class="flex gap-2">
+            <a href="tel:+919310220190" class="w-10 h-10 rounded-full border border-cream/20 flex items-center justify-center hover:border-gold hover:text-gold transition-all"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M6.6 10.8c1.4 2.8 3.8 5.2 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C11 21 3 13 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.4 0 .8-.2 1L6.6 10.8z" stroke="currentColor" stroke-width="1.3"/></svg></a>
+            <a href="https://wa.me/919310220190" target="_blank" class="w-10 h-10 rounded-full border border-cream/20 flex items-center justify-center hover:border-gold hover:text-gold transition-all"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M20 12a8 8 0 1 1-3.7-6.7L20 4l-1 3.6A7.9 7.9 0 0 1 20 12z" stroke="currentColor" stroke-width="1.3"/></svg></a>
+          </div>
+        </div>
+        <div class="field rounded-sm p-6 flex items-center justify-between">
+          <div>
+            <p class="text-xs tracking-[0.2em] uppercase text-gold mb-1">Rahul</p>
+            <p class="font-display text-xl text-cream">+91 81308 59310</p>
+          </div>
+          <div class="flex gap-2">
+            <a href="tel:+918130859310" class="w-10 h-10 rounded-full border border-cream/20 flex items-center justify-center hover:border-gold hover:text-gold transition-all"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M6.6 10.8c1.4 2.8 3.8 5.2 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C11 21 3 13 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.4 0 .8-.2 1L6.6 10.8z" stroke="currentColor" stroke-width="1.3"/></svg></a>
+            <a href="https://wa.me/918130859310" target="_blank" class="w-10 h-10 rounded-full border border-cream/20 flex items-center justify-center hover:border-gold hover:text-gold transition-all"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M20 12a8 8 0 1 1-3.7-6.7L20 4l-1 3.6A7.9 7.9 0 0 1 20 12z" stroke="currentColor" stroke-width="1.3"/></svg></a>
+          </div>
+        </div>
+        <div class="field rounded-sm p-6 flex items-center justify-between">
+          <div>
+            <p class="text-xs tracking-[0.2em] uppercase text-gold mb-1">Bhuta</p>
+            <p class="font-display text-xl text-cream">+91 84486 45310</p>
+          </div>
+          <div class="flex gap-2">
+            <a href="tel:+918448645310" class="w-10 h-10 rounded-full border border-cream/20 flex items-center justify-center hover:border-gold hover:text-gold transition-all"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M6.6 10.8c1.4 2.8 3.8 5.2 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C11 21 3 13 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.4 0 .8-.2 1L6.6 10.8z" stroke="currentColor" stroke-width="1.3"/></svg></a>
+            <a href="https://wa.me/918448645310" target="_blank" class="w-10 h-10 rounded-full border border-cream/20 flex items-center justify-center hover:border-gold hover:text-gold transition-all"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M20 12a8 8 0 1 1-3.7-6.7L20 4l-1 3.6A7.9 7.9 0 0 1 20 12z" stroke="currentColor" stroke-width="1.3"/></svg></a>
+          </div>
+        </div>
+        <div class="field rounded-sm p-6">
+          <p class="text-xs tracking-[0.2em] uppercase text-gold mb-1">Instagram</p>
+          <a href="https://www.instagram.com/rahul_outlet" target="_blank" class="font-display text-xl text-cream hover:text-gold transition-colors">@rahul_outlet</a>
+        </div>
+      </div>
+
+      <!-- Enquiry form -> composes a WhatsApp message -->
+      <div class="lg:col-span-3 reveal-right">
+        <div class="field rounded-sm p-8 md:p-10 relative overflow-hidden min-h-[420px]">
+
+          <!-- FORM STATE -->
+          <form @submit.prevent="submitEnquiry()" x-show="!submitted" class="grid gap-5">
+            <div class="grid md:grid-cols-2 gap-5">
+              <input type="text" x-model="form.name" required placeholder="Your Name" class="field rounded-sm px-4 py-3.5 text-sm text-cream">
+              <input type="tel" x-model="form.phone" required placeholder="Phone Number" class="field rounded-sm px-4 py-3.5 text-sm text-cream">
+            </div>
+            <select x-model="form.interest" class="field rounded-sm px-4 py-3.5 text-sm text-cream/80">
+              <option value="">What are you looking for? (optional)</option>
+              <option>Men's Ethnic Wear</option>
+              <option>Women's Ethnic Wear</option>
+              <option>Western Fashion</option>
+              <option>Kids Wear</option>
+              <option>Festive & Bridal</option>
+              <option>Something Else</option>
+            </select>
+            <textarea x-model="form.message" rows="4" placeholder="Tell us a little about what you need..." class="field rounded-sm px-4 py-3.5 text-sm text-cream resize-none"></textarea>
+            <button type="submit" class="btn-gold ripple px-8 py-4 text-xs tracking-[0.2em] font-medium uppercase" onclick="createRipple(event)">
+              Send Enquiry on WhatsApp
+            </button>
+            <p class="text-cream/40 text-xs text-center">This opens WhatsApp with your details pre-filled — nothing is stored on our website.</p>
+          </form>
+
+          <!-- SUCCESS STATE -->
+          <div x-show="submitted" x-transition:enter="transition ease-out duration-600" x-transition:enter-start="opacity-0 scale-90" x-transition:enter-end="opacity-100 scale-100" class="absolute inset-0 flex flex-col items-center justify-center text-center px-8">
+            <svg width="72" height="72" viewBox="0 0 72 72" fill="none">
+              <circle class="success-circle" cx="36" cy="36" r="27" stroke="#C9A253" stroke-width="2"/>
+              <path class="success-tick" d="M23 37l9 9 17-19" stroke="#C9A253" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <h3 class="font-display text-2xl text-cream mt-6 mb-2">Opening WhatsApp…</h3>
+            <p class="text-cream/60 text-sm font-light max-w-xs">Thank you, <span x-text="form.name" class="text-gold"></span>. Continue the chat to complete your enquiry.</p>
+            <button @click="resetForm()" class="mt-6 text-xs tracking-[0.2em] uppercase text-gold hover:underline">Send another enquiry</button>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================
+     FOOTER
+================================================================ -->
+<footer class="bg-maroon-deep border-t border-gold/15 pt-20 pb-10">
+  <div class="max-w-7xl mx-auto px-6 lg:px-10">
+    <div class="grid md:grid-cols-3 gap-12 pb-14 border-b border-gold/10">
+      <div>
+        <a href="#hero" class="font-display text-2xl tracking-[0.15em] text-cream">RAHUL <span class="text-gold">OUTLET</span></a>
+        <p class="mt-4 text-cream/50 text-sm font-light leading-relaxed max-w-xs">Premium ready-made garments, ethnic wear & western fashion for men, women and kids — Delhi.</p>
+        <a href="https://www.instagram.com/rahul_outlet" target="_blank" class="mt-5 inline-flex w-11 h-11 rounded-full border border-gold/30 items-center justify-center hover:border-gold hover:text-gold transition-all">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="18" height="18" rx="5" stroke="currentColor" stroke-width="1.4"/><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>
+        </a>
+      </div>
+      <div>
+        <p class="text-xs tracking-[0.2em] uppercase text-gold mb-5">Quick Links</p>
+        <div class="grid gap-3 text-cream/60 text-sm font-light">
+          <a href="#collections" class="hover:text-gold transition-colors w-fit">Collections</a>
+          <a href="#why" class="hover:text-gold transition-colors w-fit">Why Us</a>
+          <a href="#gallery" class="hover:text-gold transition-colors w-fit">Gallery</a>
+          <a href="#store" class="hover:text-gold transition-colors w-fit">Our Store</a>
+          <a href="#enquiry" class="hover:text-gold transition-colors w-fit">Enquiry</a>
+        </div>
+      </div>
+      <div>
+        <p class="text-xs tracking-[0.2em] uppercase text-gold mb-5">Contact</p>
+        <div class="grid gap-3 text-cream/60 text-sm font-light">
+          <a href="tel:+919310220190" class="hover:text-gold transition-colors w-fit">Book Order — +91 93102 20190</a>
+          <a href="tel:+918130859310" class="hover:text-gold transition-colors w-fit">Rahul — +91 81308 59310</a>
+          <a href="tel:+918448645310" class="hover:text-gold transition-colors w-fit">Bhuta — +91 84486 45310</a>
+          <a href="https://share.google/oYTrlqFj4Y2vxBtcG" target="_blank" class="hover:text-gold transition-colors w-fit">Find us on Google Maps</a>
+        </div>
+      </div>
+    </div>
+    <p class="pt-8 text-center text-cream/35 text-xs tracking-wide">© <span x-text="new Date().getFullYear()"></span> Rahul Outlet, Delhi. All rights reserved. Orders via Call, WhatsApp & Email only.</p>
+  </div>
+</footer>
+
+<!-- Floating action buttons -->
+<a id="wa-float" href="https://wa.me/919310220190?text=Hi%20Rahul%20Outlet%2C%20I%27d%20like%20to%20enquire." target="_blank" aria-label="Chat on WhatsApp">
+  <svg width="28" height="28" viewBox="0 0 24 24" fill="none"><path d="M20 12a8 8 0 1 1-3.7-6.7L20 4l-1 3.6A7.9 7.9 0 0 1 20 12z" stroke="#fff" stroke-width="1.5"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/></svg>
+</a>
+<button id="to-top" @click="window.scrollTo({top:0, behavior:'smooth'})" aria-label="Back to top">
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 19V5M5 12l7-7 7 7" stroke="#E4C989" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+</button>
+
+<!-- ================================================================
+     SCRIPTS
+================================================================ -->
+<script>
+  // ---------- Preloader ----------
+  window.addEventListener('load', () => {
+    setTimeout(() => {
+      document.getElementById('preloader').classList.add('hide');
+    }, 900);
+  });
+
+  // ---------- Navbar shrink + parallax + stitch needle + back-to-top ----------
+  const navbar = document.getElementById('navbar');
+  const heroBg = document.getElementById('hero-bg');
+  const needle = document.getElementById('needle');
+  const toTop = document.getElementById('to-top');
+
+  window.addEventListener('scroll', () => {
+    const y = window.scrollY;
+    navbar.classList.toggle('scrolled', y > 60);
+    toTop.classList.toggle('show', y > 700);
+
+    // subtle parallax on hero background
+    if (heroBg) heroBg.style.backgroundPositionY = (50 + y * 0.03) + 'px';
+
+    // stitch needle travels the full document height
+    const docH = document.documentElement.scrollHeight - window.innerHeight;
+    const pct = docH > 0 ? Math.min(y / docH, 1) : 0;
+    if (needle) needle.style.top = (pct * 100) + '%';
+  }, { passive: true });
+
+  // ---------- Scroll-reveal via Intersection Observer ----------
+  const revealEls = document.querySelectorAll('.reveal, .reveal-left, .reveal-right, .reveal-scale');
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('in');
+        io.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.15, rootMargin: '0px 0px -60px 0px' });
+  revealEls.forEach(el => io.observe(el));
+
+  // ---------- Animated counters ----------
+  const counters = document.querySelectorAll('.counter-num');
+  const counterIO = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (!e.isIntersecting) return;
+      const el = e.target;
+      const target = parseInt(el.dataset.target, 10);
+      const suffix = el.dataset.suffix || '';
+      const duration = 1600;
+      const start = performance.now();
+      function tick(now) {
+        const p = Math.min((now - start) / duration, 1);
+        const eased = 1 - Math.pow(1 - p, 3);
+        el.textContent = Math.round(eased * target).toLocaleString() + suffix;
+        if (p < 1) requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+      counterIO.unobserve(el);
+    });
+  }, { threshold: 0.5 });
+  counters.forEach(el => counterIO.observe(el));
+
+  // ---------- Ripple effect ----------
+  function createRipple(e) {
+    const btn = e.currentTarget;
+    const circle = document.createElement('span');
+    const d = Math.max(btn.clientWidth, btn.clientHeight);
+    circle.style.width = circle.style.height = d + 'px';
+    circle.style.left = (e.clientX - btn.getBoundingClientRect().left - d / 2) + 'px';
+    circle.style.top = (e.clientY - btn.getBoundingClientRect().top - d / 2) + 'px';
+    circle.classList.add('rip');
+    btn.appendChild(circle);
+    setTimeout(() => circle.remove(), 650);
+  }
+
+  // ---------- Alpine: Enquiry form ----------
+  function rahulOutlet() {
+    return {
+      submitted: false,
+      form: { name:'', phone:'', interest:'', message:'' },
+      init() {},
+      submitEnquiry() {
+        const lines = [
+          `Hi Rahul Outlet, I'd like to enquire.`,
+          `Name: ${this.form.name}`,
+          `Phone: ${this.form.phone}`,
+          this.form.interest ? `Interested in: ${this.form.interest}` : null,
+          this.form.message ? `Message: ${this.form.message}` : null
+        ].filter(Boolean).join('\n');
+        const url = `https://wa.me/919310220190?text=${encodeURIComponent(lines)}`;
+        this.submitted = true;
+        setTimeout(() => window.open(url, '_blank'), 550);
+      },
+      resetForm() {
+        this.submitted = false;
+        this.form = { name:'', phone:'', interest:'', message:'' };
+      }
+    }
+  }
+</script>
+
+</body>
+</html>
